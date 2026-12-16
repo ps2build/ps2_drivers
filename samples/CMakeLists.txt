@@ -3,6 +3,9 @@
 
 message(STATUS "Building samples...")
 
+# The samples link -lps2_drivers. The libraries that it needs come last.
+set(CMAKE_C_STANDARD_LIBRARIES "${CMAKE_C_STANDARD_LIBRARIES} ${PS2_DRIVERS_LINK_FLAGS}")
+
 # Add each sample subdirectory
 add_subdirectory(alldrivers_sample)
 add_subdirectory(alldrivers_verbose_sample)
