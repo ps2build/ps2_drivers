@@ -341,6 +341,10 @@ if(NOT SKIP_INSTALL_FILES AND NOT SKIP_INSTALL_ALL )
         FILES ${PS2_DRIVERS_PC}
         DESTINATION "${INSTALL_PKGCONFIG_DIR}"
     )
+    install(
+        FILES ${CMAKE_SOURCE_DIR}/package.yaml
+        DESTINATION "${CMAKE_INSTALL_PREFIX}"
+    )
 endif()
 
 # ============================================================================
