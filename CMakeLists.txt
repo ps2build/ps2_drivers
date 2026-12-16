@@ -186,7 +186,7 @@ add_irx_source(core fs ps2fs.irx PS2FS_IRX)
 add_irx_source(core mtapman mtapman.irx MTAPMAN_IRX)
 add_irx_source(core padman padman.irx PADMAN_IRX)
 add_irx_source(core libsd libsd.irx LIBSD_IRX)
-add_irx_source(world audsrv audsrv.irx AUDSRV_IRX)
+add_irx_source(world audio audio.irx AUDIO_IRX)
 add_irx_source(core poweroff poweroff.irx POWEROFF_IRX)
 add_irx_source(core mouse ps2mouse.irx PS2MOUSE_IRX)
 add_irx_source(core kbd ps2kbd.irx PS2KBD_IRX)
@@ -200,7 +200,7 @@ set(IRX_SOURCES "")
 foreach(_v SIO2MAN_IRX IOMANX_IRX FILEXIO_IRX MCMAN_IRX MCSERV_IRX BDM_IRX
           BDMFS_FATFS_IRX USBD_IRX USBMASS_BD_IRX MX4SIO_BD_IRX CDFS_IRX
           PS2DEV9_IRX PS2ATAD_IRX PS2HDD_IRX PS2FS_IRX MTAPMAN_IRX
-          PADMAN_IRX LIBSD_IRX AUDSRV_IRX POWEROFF_IRX PS2MOUSE_IRX
+          PADMAN_IRX LIBSD_IRX AUDIO_IRX POWEROFF_IRX PS2MOUSE_IRX
           PS2KBD_IRX PS2CAM_IRX NETMAN_IRX SMAP_IRX PS2IP_NM_IRX PS2IPS_IRX)
     if(${_v})
         list(APPEND IRX_SOURCES ${${_v}})
@@ -261,7 +261,7 @@ _maybe_add_driver(dev9 PS2DEV9_IRX)
 _maybe_add_driver(hdd PS2ATAD_IRX AND PS2HDD_IRX AND PS2FS_IRX)
 _maybe_add_driver(filesystem TRUE)   # pure orchestration, no IRX of its own
 _maybe_add_driver(joystick MTAPMAN_IRX AND PADMAN_IRX)
-_maybe_add_driver(audio LIBSD_IRX AND AUDSRV_IRX)
+_maybe_add_driver(audio LIBSD_IRX AND AUDIO_IRX)
 _maybe_add_driver(poweroff POWEROFF_IRX)
 _maybe_add_driver(mouse PS2MOUSE_IRX)
 _maybe_add_driver(keyboard PS2KBD_IRX)
@@ -273,7 +273,7 @@ _maybe_add_driver(iopip PS2IPS_IRX AND PS2IP_NM_IRX)
 
 # libps2_drivers.a holds only the drivers. Consumers link these libraries
 # after it, from the same packages folder.
-set(PS2_DRIVERS_LINKS filexio mtap pad poweroff mouse kbd ps2cam netman ps2ips)
+set(PS2_DRIVERS_LINKS audio filexio mtap pad poweroff mouse kbd ps2cam netman ps2ips)
 if(BUILD_EEIP_DRIVER)
     list(APPEND PS2_DRIVERS_LINKS ps2ip)
 endif()

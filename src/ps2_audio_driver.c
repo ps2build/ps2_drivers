@@ -17,19 +17,19 @@
 
 #include <sifrpc.h>
 #include <loadfile.h>
-#include <audsrv.h>
+#include <audio.h>
 
 EXTERN_IRX(libsd_irx);
-EXTERN_IRX(audsrv_irx);
+EXTERN_IRX(audio_irx);
 
 #ifdef F_internals_ps2_audio_driver
 enum AUDIO_INIT_STATUS __audio_init_status = AUDIO_INIT_STATUS_UNKNOWN;
 DECL_IRX_VARS(libsd);
-DECL_IRX_VARS(audsrv);
+DECL_IRX_VARS(audio);
 #else
 extern enum AUDIO_INIT_STATUS __audio_init_status;
 EXTERN_IRX_VARS(libsd);
-EXTERN_IRX_VARS(audsrv);
+EXTERN_IRX_VARS(audio);
 #endif
 
 #ifdef F_init_ps2_audio_driver
@@ -41,10 +41,10 @@ static enum AUDIO_INIT_STATUS loadIRXs(void) {
             return AUDIO_INIT_STATUS_LIBSD_IRX_ERROR;
     }
 
-    /* AUDSRV.IRX */
-    if (CHECK_IRX_LOAD(audsrv)) {
-        __audsrv_id = SifExecModuleBuffer(&audsrv_irx, size_audsrv_irx, 0, NULL, &__audsrv_ret);
-        if (CHECK_IRX_ERR(audsrv))
+    /* AUDIO.IRX */
+    if (CHECK_IRX_LOAD(audio)) {
+        __audio_id = SifExecModuleBuffer(&audio_irx, size_audio_irx, 0, NULL, &__audio_ret);
+        if (CHECK_IRX_ERR(audio))
             return AUDIO_INIT_STATUS_AUDSRV_IRX_ERROR;
     }
 
@@ -52,8 +52,8 @@ static enum AUDIO_INIT_STATUS loadIRXs(void) {
 }
 
 static enum AUDIO_INIT_STATUS initLibraries(void) {
-    /* Initializes audsrv libraries */
-    if (audsrv_init() != 0)
+    /* Connects libaudio to audio.irx */
+    if (audio_init() != AUDIO_OK)
         return AUDIO_INIT_STATUS_EEAUDSRV_ERROR;
 
     return AUDIO_INIT_STATUS_OK;
@@ -72,14 +72,14 @@ enum AUDIO_INIT_STATUS init_audio_driver() {
 
 #ifdef F_deinit_ps2_audio_driver
 static void deinitLibraries(void) {
-    audsrv_quit();
+    audio_shutdown();
 }
 
 static void unloadIRXs(void) {
-    /* AUDSRV.IRX */
-    if (CHECK_IRX_UNLOAD(audsrv)) {
-        SifUnloadModule(__audsrv_id);
-        RESET_IRX_VARS(audsrv);
+    /* AUDIO.IRX */
+    if (CHECK_IRX_UNLOAD(audio)) {
+        SifUnloadModule(__audio_id);
+        RESET_IRX_VARS(audio);
     }
 
     /* LIBSD.IRX */
