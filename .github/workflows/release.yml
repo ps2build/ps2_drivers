@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # sdk-world gives world/audio.
+      - uses: ps2build/setup-sdk@aa8619b0ee7f611b5497cba7aab1c054ad0f738b
+        with:
+          ps2dev: /opt/ps2dev
+          components: toolchain,llvm-toolchain,tools,cmake,ninja,sdk-core,sdk-world
+
+      - name: Build and install
+        run: |
+          for pair in packages:gcc packages-llvm:llvm; do
+            set="${pair%%:*}"
+            toolchain="${pair##*:}"
+            cmake -S . -B "build-$toolchain" -G Ninja \
+              -DCMAKE_MAKE_PROGRAM=/opt/ps2dev/tools/ninja \
+              -DCMAKE_TOOLCHAIN_FILE="/opt/ps2dev/cmake/ps2-ee-$toolchain.cmake" \
+              -DCMAKE_INSTALL_PREFIX="/opt/ps2dev/$set/world/ps2_drivers" \
+              -DBUILD_SAMPLES=OFF
+            cmake --build "build-$toolchain"
+            cmake --install "build-$toolchain"
+          done
+
+      - name: Package
+        run: |
+          (cd /opt/ps2dev/packages/world/ps2_drivers && zip -qr "$GITHUB_WORKSPACE/ps2_drivers-${GITHUB_REF_NAME}-gcc.zip" .)
+          (cd /opt/ps2dev/packages-llvm/world/ps2_drivers && zip -qr "$GITHUB_WORKSPACE/ps2_drivers-${GITHUB_REF_NAME}-llvm.zip" .)
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" ps2_drivers-*.zip
