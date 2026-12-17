@@ -1,0 +1,18 @@
+name: ps2_drivers
+origin: port:ps2_drivers
+tier: world
+license: LGPL-2.0-only
+
+# world: init and deinit functions that load the IOP drivers from
+# embedded IRX copies, from https://github.com/fjtrujy/ps2_drivers.
+# CMake builds it, so this file describes the CMake install output.
+#
+# headers: the driver sources include these packages.
+# links: libps2_drivers.a calls these libraries. It does not contain them.
+artifacts:
+  - kind: library
+    target: [ee]
+    include_dirs: [include]
+    headers: [kernel, audio, filexio, mtap, pad, poweroff, mouse, kbd, ps2cam, netman, ps2ips]
+    links: [audio, filexio, mtap, pad, poweroff, mouse, kbd, ps2cam, netman, ps2ips]
+    lib: lib/libps2_drivers.a
