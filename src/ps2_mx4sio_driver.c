@@ -38,6 +38,8 @@ EXTERN_IRX_VARS(mx4sio_bd);
 static bool isCOP2Pipelined()
 {
     float num __attribute__((aligned(16))) = 2.0f;
+    // Clang does not put a float into a GPR for an "r" input. Give it the bits.
+    union { float f; uint32_t u; } in = { .f = num };
     asm volatile (
         "QMTC2 %1, $vf1\n"         // Move num into vf1
         "VDIV $Q, $vf1x, $vf1x\n"  // Divide 2.0 / 2.0
@@ -46,7 +48,7 @@ static bool isCOP2Pipelined()
         "VMULQ $vf1, $vf1, $Q\n"   // Multiply 2 by Q and store in vf1
         "SQC2 $vf1, %0\n"          // Store vf1 into num
         : "=m"(num)
-        : "r"(num)
+        : "r"(in.u)
     );
     return num == 2.0f;
 }
